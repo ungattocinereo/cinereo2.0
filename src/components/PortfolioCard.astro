@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  item: CollectionEntry<'portfolio'>;
+}
+
+const { item } = Astro.props;
+
+const categoryLabels = {
+  'web-development': 'Веб-разработка',
+  'photography': 'Фотография',
+  'graphic-design': 'Графический дизайн',
+  'hospitality-consulting': 'Консалтинг'
+};
+---
+
+<article class="portfolio-card">
+  <img
+    src={item.data.coverImage.src}
+    alt={item.data.coverImage.alt}
+    class="w-full h-64 object-cover"
+    loading="lazy"
+  />
+
+  <div class="portfolio-card-overlay"></div>
+
+  <div class="portfolio-card-content">
+    <div class="mb-2">
+      <span class="text-sm font-medium text-white/80">
+        {categoryLabels[item.data.category]} · {item.data.year}
+      </span>
+    </div>
+
+    <h3 class="text-2xl font-raleway font-black text-white mb-2">
+      <a href={`/portfolio/${item.slug}`} class="no-underline hover:underline">
+        {item.data.title}
+      </a>
+    </h3>
+
+    <p class="text-white/90 text-sm mb-4">
+      {item.data.description}
+    </p>
+
+    {item.data.technologies && item.data.technologies.length > 0 && (
+      <div class="flex flex-wrap gap-2">
+        {item.data.technologies.slice(0, 4).map(tech => (
+          <span class="text-xs px-2 py-1 bg-white/20 text-white rounded">
+            {tech}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+</article>

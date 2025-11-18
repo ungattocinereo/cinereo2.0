@@ -1,5 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogCard from '../components/BlogCard.astro';
+import PortfolioCard from '../components/PortfolioCard.astro';
 
 const featuredBlog = await getCollection('blog', ({ data }) => {
   return data.draft !== true && data.featured === true;
@@ -8,51 +11,223 @@ const featuredBlog = await getCollection('blog', ({ data }) => {
 const latestPosts = featuredBlog
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
   .slice(0, 3);
+
+const featuredPortfolio = await getCollection('portfolio', ({ data }) => {
+  return data.featured === true;
+});
+
+const sortedPortfolio = featuredPortfolio
+  .sort((a, b) => {
+    if (a.data.sortOrder && b.data.sortOrder) {
+      return a.data.sortOrder - b.data.sortOrder;
+    }
+    return b.data.year - a.data.year;
+  })
+  .slice(0, 6);
 ---
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gregory 'Cinereo' Smirnov - веб-разработка, фотография и дизайн на Амальфитанском побережье">
-  <title>Cinereo - Creative Studio</title>
-</head>
-<body>
-  <header>
-    <nav>
-      <a href="/">Главная</a>
-      <a href="/blog">Блог</a>
-      <a href="/portfolio">Портфолио</a>
-      <a href="/about">О себе</a>
-    </nav>
-  </header>
+<BaseLayout
+  title="Cinereo - Creative Studio | Веб-разработка, Фотография, Дизайн"
+  description="Gregory 'Cinereo' Smirnov - веб-разработка, фотография и дизайн на Амальфитанском побережье, Италия"
+>
+  <!-- Hero Section -->
+  <section class="relative min-h-[80vh] flex items-center justify-center bg-gradient-hero overflow-hidden">
+    <div class="absolute inset-0 bg-cinereo-dark/10"></div>
 
-  <main>
-    <section>
-      <h1>Gregory 'Cinereo' Smirnov</h1>
-      <p>Веб-разработка, фотография и дизайн</p>
-      <p>Амальфитанское побережье, Италия</p>
+    <div class="container-cinereo relative z-10 text-center py-20">
+      <h1 class="text-hero text-white mb-6 fade-in">
+        <span class="block text-outline-white">CREATIVE</span>
+        <span class="block">STUDIO</span>
+      </h1>
+
+      <p class="text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto fade-in">
+        Веб-разработка, фотография и дизайн на Амальфитанском побережье
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in">
+        <a href="/portfolio" class="btn-ghost">
+          Портфолио
+        </a>
+        <a href="/blog" class="btn bg-white text-cinereo-dark hover:bg-gray-100">
+          Читать блог
+        </a>
+      </div>
+    </div>
+
+    <!-- Decorative gradient overlay -->
+    <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white dark:from-gray-900 to-transparent"></div>
+  </section>
+
+  <!-- About Section -->
+  <section class="section-padding bg-white dark:bg-gray-900">
+    <div class="container-cinereo">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-h2 mb-6">
+          Gregory 'Cinereo' Smirnov
+        </h2>
+        <p class="text-body-lg text-gray-600 dark:text-gray-300 mb-4">
+          Веб-разработчик, фотограф и дизайнер, базирующийся на Амальфитанском побережье, Италия.
+        </p>
+        <p class="text-body text-gray-600 dark:text-gray-400">
+          Специализируюсь на создании современных веб-приложений, профессиональной фотографии
+          для индустрии гостеприимства и графическом дизайне. Сочетаю технические навыки
+          с художественным видением для создания уникальных цифровых решений.
+        </p>
+        <div class="mt-8">
+          <a href="/about" class="btn-primary">
+            Узнать больше
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Portfolio -->
+  {sortedPortfolio.length > 0 && (
+    <section class="section-padding bg-gray-50 dark:bg-gray-800">
+      <div class="container-cinereo">
+        <div class="text-center mb-12">
+          <h2 class="text-h2 mb-4">
+            Избранные проекты
+          </h2>
+          <p class="text-body text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            Подборка последних работ в области веб-разработки, фотографии и дизайна
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {sortedPortfolio.map((item) => (
+            <PortfolioCard item={item} />
+          ))}
+        </div>
+
+        <div class="text-center mt-12">
+          <a href="/portfolio" class="btn-secondary">
+            Все проекты
+          </a>
+        </div>
+      </div>
     </section>
+  )}
 
-    <section>
-      <h2>Последние статьи</h2>
-      {latestPosts.map(post => (
-        <article>
-          <h3>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+  <!-- Latest Blog Posts -->
+  {latestPosts.length > 0 && (
+    <section class="section-padding bg-white dark:bg-gray-900">
+      <div class="container-cinereo">
+        <div class="text-center mb-12">
+          <h2 class="text-h2 mb-4">
+            Последние статьи
+          </h2>
+          <p class="text-body text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            Мысли и заметки о веб-разработке, фотографии и творчестве
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {latestPosts.map((post) => (
+            <BlogCard post={post} />
+          ))}
+        </div>
+
+        <div class="text-center mt-12">
+          <a href="/blog" class="btn-secondary">
+            Все статьи
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Services Section -->
+  <section class="section-padding bg-gray-50 dark:bg-gray-800">
+    <div class="container-cinereo">
+      <div class="text-center mb-12">
+        <h2 class="text-h2 mb-4">
+          Услуги
+        </h2>
+        <p class="text-body text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          Комплексные решения для вашего бизнеса
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="card text-center p-8">
+          <div class="w-16 h-16 bg-cinereo-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-cinereo-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+            </svg>
+          </div>
+          <h3 class="text-h3 mb-3">
+            Веб-разработка
           </h3>
-          <p>{post.data.description}</p>
-          <time datetime={post.data.publishDate.toISOString()}>
-            {post.data.publishDate.toLocaleDateString('ru-RU')}
-          </time>
-        </article>
-      ))}
-    </section>
-  </main>
+          <p class="text-body-sm text-gray-600 dark:text-gray-400">
+            Современные веб-приложения и сайты с фокусом на производительность и UX
+          </p>
+        </div>
 
-  <footer>
-    <p>&copy; 2025 Gregory Smirnov. All rights reserved.</p>
-  </footer>
-</body>
-</html>
+        <div class="card text-center p-8">
+          <div class="w-16 h-16 bg-cinereo-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-cinereo-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-h3 mb-3">
+            Фотография
+          </h3>
+          <p class="text-body-sm text-gray-600 dark:text-gray-400">
+            Профессиональная съёмка интерьеров, отелей и ресторанов
+          </p>
+        </div>
+
+        <div class="card text-center p-8">
+          <div class="w-16 h-16 bg-cinereo-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-cinereo-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+            </svg>
+          </div>
+          <h3 class="text-h3 mb-3">
+            Дизайн
+          </h3>
+          <p class="text-body-sm text-gray-600 dark:text-gray-400">
+            Брендинг, UI/UX дизайн и визуальные концепции
+          </p>
+        </div>
+
+        <div class="card text-center p-8">
+          <div class="w-16 h-16 bg-cinereo-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-cinereo-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <h3 class="text-h3 mb-3">
+            Консалтинг
+          </h3>
+          <p class="text-body-sm text-gray-600 dark:text-gray-400">
+            Консультации для индустрии гостеприимства
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="section-padding bg-cinereo-dark text-white">
+    <div class="container-cinereo text-center">
+      <h2 class="text-h2 mb-6">
+        Готовы начать проект?
+      </h2>
+      <p class="text-body-lg text-gray-300 mb-8 max-w-2xl mx-auto">
+        Свяжитесь со мной для обсуждения вашего проекта. Буду рад помочь воплотить ваши идеи в жизнь.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="mailto:info@cinereo.it" class="btn-ghost">
+          info@cinereo.it
+        </a>
+        <a href="/about" class="btn bg-white text-cinereo-dark hover:bg-gray-100">
+          Узнать больше
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
