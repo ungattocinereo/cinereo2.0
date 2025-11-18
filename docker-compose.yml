@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4321:4321"
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=4321
+    restart: unless-stopped
+    container_name: cinereo-portfolio
+
+  # Development сервис
+  dev:
+    image: node:18-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "4321:4321"
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - HOST=0.0.0.0
+    stdin_open: true
+    tty: true
+    container_name: cinereo-dev

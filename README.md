@@ -5,7 +5,9 @@
 ## 🚀 Технологии
 
 - **Astro** - статический генератор сайтов
+- **Tailwind CSS** - утилитарный CSS фреймворк
 - **TypeScript** - типизация
+- **Docker** - контейнеризация для разработки
 - **Cloudflare Pages** - хостинг и деплой
 - **GitHub Actions** - автоматизация
 - **Obsidian** - управление контентом
@@ -91,13 +93,74 @@ coverImage:
 
 ## 🔧 Локальная разработка
 
-### Установка зависимостей
+### Вариант 1: Docker (Рекомендуется)
+
+Docker избавляет от проблем с зависимостями и версиями Node.js.
+
+#### Development режим
+
+```bash
+# Запуск dev-сервера с hot reload
+docker-compose up dev
+
+# Или в фоновом режиме
+docker-compose up -d dev
+```
+
+Сайт будет доступен на `http://localhost:4321`
+
+#### Production режим
+
+```bash
+# Сборка и запуск production версии
+docker-compose up --build web
+
+# Или в фоновом режиме
+docker-compose up -d --build web
+```
+
+#### Остановка контейнеров
+
+```bash
+# Остановить все контейнеры
+docker-compose down
+
+# Остановить и удалить volumes
+docker-compose down -v
+```
+
+#### Выполнение команд в контейнере
+
+```bash
+# Установить зависимости
+docker-compose run --rm dev npm install
+
+# Запустить сборку
+docker-compose run --rm dev npm run build
+
+# Выполнить другие npm команды
+docker-compose run --rm dev npm run <command>
+```
+
+### Вариант 2: Локальная установка
+
+Требуется Node.js 18+
+
+#### Установка зависимостей
 
 ```bash
 npm install
 ```
 
-### Запуск dev-сервера
+**Важно**: Если возникают конфликты зависимостей:
+
+```bash
+# Очистить кэш и переустановить
+rm -rf node_modules package-lock.json
+npm install
+```
+
+#### Запуск dev-сервера
 
 ```bash
 npm run dev
@@ -105,13 +168,13 @@ npm run dev
 
 Сайт будет доступен на `http://localhost:4321`
 
-### Сборка для продакшена
+#### Сборка для продакшена
 
 ```bash
 npm run build
 ```
 
-### Предпросмотр продакшен сборки
+#### Предпросмотр продакшен сборки
 
 ```bash
 npm run preview
