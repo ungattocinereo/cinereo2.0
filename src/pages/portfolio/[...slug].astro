@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const portfolioItems = await getCollection('portfolio');
+
+  return portfolioItems.map(item => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+type Props = {
+  item: CollectionEntry<'portfolio'>;
+};
+
+const { item } = Astro.props;
+const { Content } = await item.render();
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content={item.data.description}>
+  <title>{item.data.title} | Cinereo Portfolio</title>
+</head>
+<body>
+  <article>
+    <header>
+      <h1>{item.data.title}</h1>
+      <p>{item.data.description}</p>
+
+      <div>
+        <span>{item.data.year}</span>
+        <span>{item.data.category}</span>
+        {item.data.status && <span>{item.data.status}</span>}
+      </div>
+
+      {item.data.technologies && item.data.technologies.length > 0 && (
+        <div>
+          <h3>Технологии</h3>
+          {item.data.technologies.map(tech => (
+            <span>{tech}</span>
+          ))}
+        </div>
+      )}
+
+      {item.data.client && (
+        <div>
+          <strong>Клиент:</strong> {item.data.client}
+        </div>
+      )}
+
+      {item.data.url && (
+        <div>
+          <a href={item.data.url} target="_blank" rel="noopener noreferrer">
+            Посетить проект
+          </a>
+        </div>
+      )}
+    </header>
+
+    {item.data.coverImage && (
+      <figure>
+        <img
+          src={item.data.coverImage.src}
+          alt={item.data.coverImage.alt}
+        />
+        {item.data.coverImage.caption && (
+          <figcaption>{item.data.coverImage.caption}</figcaption>
+        )}
+      </figure>
+    )}
+
+    <Content />
+
+    {item.data.images && item.data.images.length > 0 && (
+      <section>
+        <h2>Галерея</h2>
+        {item.data.images.map(image => (
+          <figure>
+            <img src={image.src} alt={image.alt} />
+            {image.caption && <figcaption>{image.caption}</figcaption>}
+          </figure>
+        ))}
+      </section>
+    )}
+  </article>
+</body>
+</html>

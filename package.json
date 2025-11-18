@@ -1,0 +1,24 @@
+{
+  "name": "cinereo-portfolio",
+  "type": "module",
+  "version": "2.0.0",
+  "description": "Cinereo Portfolio Website - Astro + Cloudflare Pages",
+  "author": "Gregory 'Cinereo' Smirnov",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^4.15.0",
+    "@astrojs/rss": "^4.0.7",
+    "@astrojs/sitemap": "^3.1.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.3",
+    "typescript": "^5.5.4",
+    "fuse.js": "^7.0.0"
+  }
+}

@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+
+const featuredBlog = await getCollection('blog', ({ data }) => {
+  return data.draft !== true && data.featured === true;
+});
+
+const latestPosts = featuredBlog
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
+  .slice(0, 3);
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gregory 'Cinereo' Smirnov - веб-разработка, фотография и дизайн на Амальфитанском побережье">
+  <title>Cinereo - Creative Studio</title>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Главная</a>
+      <a href="/blog">Блог</a>
+      <a href="/portfolio">Портфолио</a>
+      <a href="/about">О себе</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h1>Gregory 'Cinereo' Smirnov</h1>
+      <p>Веб-разработка, фотография и дизайн</p>
+      <p>Амальфитанское побережье, Италия</p>
+    </section>
+
+    <section>
+      <h2>Последние статьи</h2>
+      {latestPosts.map(post => (
+        <article>
+          <h3>
+            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          </h3>
+          <p>{post.data.description}</p>
+          <time datetime={post.data.publishDate.toISOString()}>
+            {post.data.publishDate.toLocaleDateString('ru-RU')}
+          </time>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Gregory Smirnov. All rights reserved.</p>
+  </footer>
+</body>
+</html>
